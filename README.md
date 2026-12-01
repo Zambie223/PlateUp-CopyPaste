@@ -23,6 +23,10 @@ Paste only works on an appliance of the **same type** as the one you copied.
 
 In the base game these settings can only be changed during the day or in practice. Copy Paste lets you set them up at night, while you build. The changes are kept when the day starts and when the game is saved.
 
+### Lock by day (optional)
+
+With the **Lock by day** setting on, these settings can't be changed during the day: rotating grabbers don't turn when you interact with them, a smart grabber keeps its filter when you put a different item on it, and switchable providers stay on their item. An unset smart grabber stays unset, so it keeps grabbing anything. Practice mode works as usual. It's off by default, and works whether or not copy and paste is on.
+
 Each player has their own clipboard, with one slot per appliance type. Copying a rotating grabber doesn't forget the smart grabber you copied earlier. Clipboards last until the host closes the game.
 
 ### What you see
@@ -48,6 +52,7 @@ The settings are in `CopyPaste.cfg`, in the game's data folder (`%USERPROFILE%\A
 | --- | --- | --- |
 | `enabled` | `true` | Turns copy and paste on or off. Online, only the host's setting counts. |
 | `hold_to_copy_ms` | `500` | How long the button must be held to copy, from 200 to 2000 ms. Shorter presses paste. Online, only the host's setting counts. |
+| `lock_during_day` | `false` | Lock by day: stops these settings from being changed during the day (practice mode isn't affected). Online, only the host's setting counts. |
 | `show_popups` | `true` | Show the "Copied" / "Pasted" labels on your screen. Each player's own choice. |
 | `show_preview` | `true` | Show the preview over a matching appliance on your screen. Each player's own choice. |
 

@@ -115,7 +115,7 @@ namespace CopyPaste
                     _seen.Add(info.ID);
 
                     bool eligible = CopyPasteSettings.Enabled
-                        && Has<CIsCraneMode>(player)
+                        && InBuildMode(player)
                         && !input.IsCaptured && !input.IsDisconnected
                         && HandsEmpty(player);
                     Entity target = eligible ? GetTarget(player) : Entity.Null;
@@ -194,6 +194,18 @@ namespace CopyPaste
             _lastKey = key;
             _lastSend = now;
             FeedbackChannel.Send(router, FeedbackChannel.Encode(_popups, _previews, includeAges: true));
+        }
+
+        /// <summary>
+        /// Whether the player has a crane: the same test SetCraneStatus uses. CIsCraneMode alone
+        /// isn't enough. ActivateCraneModeViaPing toggles it on a held ping at any time of day,
+        /// and outside the night SetCraneStatus just doesn't give that player a crane. It only
+        /// clears the flag when the player's view has to change, which doesn't happen then.
+        /// </summary>
+        private bool InBuildMode(Entity player)
+        {
+            return Has<CIsCraneMode>(player)
+                && Has<SIsNightTime>() && !Has<SIsDayTime>() && Has<SKitchenMarker>();
         }
 
         private bool HandsEmpty(Entity player)

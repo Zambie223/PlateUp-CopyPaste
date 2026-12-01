@@ -10,8 +10,8 @@ namespace CopyPaste
     /// edited by hand (read at startup) or changed in-game through Mod List's options page,
     /// which saves it immediately. Mod List isn't required.
     ///
-    /// enabled and hold_to_copy_ms: only the host's count, since the host carries out everyone's
-    /// copy/paste. show_popups and show_preview: each machine's own, for what it draws.
+    /// enabled, hold_to_copy_ms and lock_during_day: only the host's count, since the host runs
+    /// the game. show_popups and show_preview: each machine's own, for what it draws.
     /// </summary>
     internal static class CopyPasteSettings
     {
@@ -20,13 +20,20 @@ namespace CopyPaste
         private const string KeyHoldMs = "hold_to_copy_ms";
         private const string KeyPopups = "show_popups";
         private const string KeyPreview = "show_preview";
-        private const int KeyCount = 4;
+        private const string KeyLockDay = "lock_during_day";
+        private const int KeyCount = 5;
 
         public const int MinHoldMs = 200;
         public const int MaxHoldMs = 2000;
         public const int HoldMsStep = 50;
 
         public static bool Enabled = true;
+
+        /// <summary>
+        /// Stops grabber directions, smart grabber filters and switchable providers from being
+        /// changed during the day (not in practice mode). See DayLock.
+        /// </summary>
+        public static bool LockDuringDay = false;
 
         /// <summary>
         /// How long the button must be held to copy; shorter presses paste. 500 ms is about the
@@ -101,6 +108,8 @@ namespace CopyPaste
                     return TryBool(value, ref ShowPopups);
                 case KeyPreview:
                     return TryBool(value, ref ShowPreview);
+                case KeyLockDay:
+                    return TryBool(value, ref LockDuringDay);
                 case KeyHoldMs:
                     if (int.TryParse(value, out int ms))
                     {
@@ -132,12 +141,17 @@ namespace CopyPaste
                     "# In Advanced Build Mode, hold the ready-up button (K / Y) on an appliance to copy its settings,\n" +
                     "# and tap it on another appliance of the same type to paste them.\n" +
                     "\n" +
-                    "# On or off (true/false). Online, only the host's setting counts.\n" +
+                    "# Copy and paste on or off (true/false). Online, only the host's setting counts.\n" +
                     $"{KeyEnabled}={B(Enabled)}\n" +
                     "\n" +
                     $"# How long the button must be held to copy, in milliseconds ({MinHoldMs} to {MaxHoldMs}). Shorter presses paste.\n" +
                     "# Online, only the host's setting counts.\n" +
                     $"{KeyHoldMs}={HoldToCopyMs}\n" +
+                    "\n" +
+                    "# Lock settings during the day (true/false): grabber directions, smart grabber filters and\n" +
+                    "# switchable providers can't be changed while the restaurant is open. Practice mode isn't\n" +
+                    "# affected. Works whether or not copy and paste is on. Online, only the host's setting counts.\n" +
+                    $"{KeyLockDay}={B(LockDuringDay)}\n" +
                     "\n" +
                     "# Feedback on this screen (true/false): labels when copying or pasting, and a preview of the\n" +
                     "# copied setting over a matching appliance under the crane. Each player's own choice.\n" +
@@ -162,6 +176,7 @@ namespace CopyPaste
         public static string Describe()
         {
             return $"{(Enabled ? "enabled" : "disabled")}, hold {HoldToCopyMs} ms to copy, " +
+                   $"day lock {(LockDuringDay ? "on" : "off")}, " +
                    $"popups {(ShowPopups ? "on" : "off")}, preview {(ShowPreview ? "on" : "off")}";
         }
     }

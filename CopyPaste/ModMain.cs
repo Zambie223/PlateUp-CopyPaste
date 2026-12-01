@@ -23,12 +23,15 @@ namespace CopyPaste
     ///   Every machine: the FeedbackChannel patch receives the snapshots and CopyPasteVisuals
     ///                  draws that machine's own players' popups and previews. Guests without
     ///                  the mod silently drop the snapshots.
+    ///
+    /// Separately, the "Lock by day" option (DayLock, off by default) stops those same settings
+    /// from being changed during the day, except in practice mode.
     /// </summary>
     public class ModMain : IModInitializer
     {
         public const string Id = "zambie.copypaste";
         public const string Name = "Copy Paste";
-        public const string Version = "0.2.1";
+        public const string Version = "0.3.0";
 
         private static Harmony _harmony;
 
@@ -40,18 +43,27 @@ namespace CopyPaste
             if (_harmony == null)
             {
                 _harmony = new Harmony(Id);
-                try
+                // One patch class at a time (PatchAll stops at the first failure), so a game
+                // update that breaks one patch leaves the others working. Copy/paste itself
+                // needs none: FeedbackChannel's patch shows popups and previews, and the
+                // DayLock patches enforce "Lock by day".
+                foreach (Type type in AccessTools.GetTypesFromAssembly(typeof(ModMain).Assembly))
                 {
-                    _harmony.PatchAll(typeof(ModMain).Assembly);
-                    foreach (MethodBase method in _harmony.GetPatchedMethods())
+                    if (type.GetCustomAttributes(typeof(HarmonyPatch), false).Length == 0)
                     {
-                        Log($"Patched {method.DeclaringType?.FullName}.{method.Name}");
+                        continue;
                     }
-                }
-                catch (Exception e)
-                {
-                    // The copy/paste system doesn't depend on the patch; only the feedback does.
-                    LogError($"Couldn't patch the game, so popups and previews won't show: {e}");
+                    try
+                    {
+                        foreach (MethodInfo method in _harmony.CreateClassProcessor(type).Patch() ?? new System.Collections.Generic.List<MethodInfo>())
+                        {
+                            Log($"Patched {method.DeclaringType?.FullName}.{method.Name} ({type.Name})");
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        LogError($"Couldn't apply {type.Name}, so that part won't work: {e}");
+                    }
                 }
             }
         }

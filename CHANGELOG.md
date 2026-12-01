@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-12-01)
+
+- **New setting, Lock by day** (`lock_during_day`, off by default): during the day, rotating grabbers can't be turned, smart grabbers keep their filter when a different item is put on them, and switchable providers can't be switched. Practice mode isn't affected. Online, only the host's setting counts.
+- **Fixed:** copy and paste worked during the day for a player who had held ping, even though that doesn't give a crane during the day.
+- **Mod List:** the "Enabled" option is now called "Copy and paste", since it doesn't cover Lock by day. The setting itself is unchanged.
+
 ## 0.2.1 (2026-11-25, pre-release)
 
 - **Fixed:** pasting "no filter" onto a smart grabber that had a filter caused an error in the game, and the grabber could keep showing the old item.
